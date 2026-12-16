@@ -270,9 +270,11 @@ In particular, Brassica will never split up a multigraph
   (e.g. `sh / s h`).
   
 A grapheme is specified as a sequence of one or more non-whitespace characters.
-Any printable character may occur within a category,
-  with the exception of the reserved characters `#[](){}>\\→/_^%~*@$;`.
-However, a grapheme may begin with `*`.
+Any printable character may occur within a grapheme.
+However, if the grapheme contains one or more of the reserved characters `#[](){}>\\→/_^%~*@$;"`,
+  then it must be surrounded in double quotes e.g. `"%grapheme*containing#reserved@characters"`,
+  which are not considered part of the grapheme, and any double quotes in that grapheme must be doubled.
+However, a grapheme may begin with `*` without quoting.
 
 Within a sound change or category, a grapheme matches only that grapheme exactly.
 It similarly will produce itself in the replacement.
@@ -280,7 +282,7 @@ It similarly will produce itself in the replacement.
 Depending on a previous category definition block,
   a grapheme may be replaced by a category or autosegment during [expansion](#phases-of-processing).
 To prevent this, the grapheme may be followed by a tilde `~`.
-The tilde is not considered part of the grapheme itself.
+The tilde is not considered part of the grapheme itself, and must come outside the quotes of a quoted grapheme.
   
 The **word boundary** marker `#` is treated as a special grapheme.
 As mentioned in the previous section,

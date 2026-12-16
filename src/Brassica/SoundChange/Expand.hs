@@ -178,14 +178,14 @@ expand cs (CategorySpec spec) = FromElements <$> foldM go [] spec
 expandLexeme :: Categories -> Lexeme CategorySpec a -> Either ExpandError (Lexeme Expanded a)
 expandLexeme cs (Grapheme g)
     | Just (g', '~') <- gunsnoc g
-        = Right $ Grapheme g'
-    | otherwise =
-        case lookup (unpackGrapheme g) cs of
+        = Right $ Grapheme (unescapeGrapheme g')
+    | otherwise = let g' = unescapeGrapheme g in
+        case lookup (unpackGrapheme g') cs of
             Just (Left c) -> Right $ Category c
             Just (Right a) -> do
                 kvs <- expandFeature cs (autoFeature a)
                 pure $ Autosegment (autoFeature a) ((fmap.fmap) (,True) kvs) (autoGraphemes a)
-            Nothing -> Right $ Grapheme g
+            Nothing -> Right $ Grapheme g'
 expandLexeme cs (Category c) = Category <$> expand cs c
 expandLexeme cs (GreedyCategory c) = GreedyCategory <$> expand cs c
 expandLexeme cs (Optional ls) = Optional <$> traverse (expandLexeme cs) ls
@@ -205,6 +205,11 @@ expandLexeme cs (Feature r n i kvs l) = Feature r n i kvs <$> expandLexeme cs l
 expandLexeme _  (Autosegment n kvs gs) =
     -- in reality this case should never occur from parsed sound changes
     pure $ Autosegment n kvs gs
+
+unescapeGrapheme :: Grapheme -> Grapheme
+unescapeGrapheme g
+    | Just (g', '\"') <- gunsnoc g = g'
+    | otherwise = g
 
 expandFeature :: Categories -> String -> Either ExpandError [[Grapheme]]
 expandFeature cs n = transpose . fmap snd <$> lookupFeature cs n

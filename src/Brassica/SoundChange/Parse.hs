@@ -61,7 +61,7 @@ symbol :: String -> Parser String
 symbol = L.symbol sc
 
 keyChars :: [Char]
-keyChars = "#[](){}>\\→/_^%~*@$;"
+keyChars = "#[](){}>\\→/_^%~*@$;\""
 
 nonzero :: Parser Int
 nonzero = label "nonzero postive number" $ try $ do
@@ -78,12 +78,22 @@ parseGrapheme = lexeme $ fmap mkGrapheme $
         pure . maybe id (const (++"~")) nocat $ g
 
 parseGrapheme' :: Parser String
-parseGrapheme' = lexeme $ do
+parseGrapheme' = lexeme $ parseUnquotedGrapheme <|> parseQuotedGrapheme
+
+parseUnquotedGrapheme :: Parser String
+parseUnquotedGrapheme = do
     star <- optional (char '*')
     rest <- takeWhile1P Nothing (not . ((||) <$> isSpace <*> (`elem` keyChars)))
-    pure .
-        maybe id (const ('*':)) star
-        $ rest
+    pure . maybe id (const ('*':)) star $ rest
+
+parseQuotedGrapheme :: Parser String
+parseQuotedGrapheme = do
+  _ <- char '\"'
+  graphemeParts <- some $
+      takeWhile1P Nothing (not . ((||) <$> isSpace <*> (=='\"')))
+      <|> (const "\"") <$> symbol "\"\""
+  escape <- char '\"'
+  pure (concat graphemeParts ++ [escape])
 
 parseExplicitCategory :: ParseLexeme a => Parser (Lexeme CategorySpec a)
 parseExplicitCategory = Category <$> parseExplicitCategory'

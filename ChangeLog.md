@@ -6,6 +6,7 @@
 
 - Bugfixes:
   - Predefined categories can no longer be given names ending in a tilde, which prevented them from being referenced in sound changes
+- Reserved characters can now be escaped within grpahemes with new `"$quoting*"` syntax
 
 ### Code
 
@@ -13,7 +14,7 @@
   - New functions in `Brassica.SoundChange.Types` to manipulate `Grapheme`s
   - `Brassica.SoundChange.Types.Autosegment` now stores feature names as `String`s rather than `Grapheme`s
   - `Brassica.SoundChange.Types.MustInline` and `ExtraGraphemes` now store graphemes
-      as true `Grapheme` rather than `String
+      as true `Grapheme` rather than `String`
   - Types and functions in `Brassica.SoundChange.Expand` now use `Grapheme` rather than `String`
 
 ## 1.1.0
